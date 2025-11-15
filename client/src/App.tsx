@@ -9,6 +9,7 @@ import { useAuth } from "./hooks/useAuth";
 import { useGameState } from "./hooks/useGameState";
 import { fetchWeather } from "./api/weather";
 import { saveState } from "./api/state";
+import { fetchMultiplayerState } from "./api/multiplayer";
 import { getColorFromTemp } from "./utils/color";
 import { INITIAL_POS, PIECE_SIZE } from "./constants";
 
@@ -31,6 +32,16 @@ export default function App() {
   React.useEffect(() => {
     localStorage.setItem('multiplayer_mode', String(multiplayerMode));
   }, [multiplayerMode]);
+
+  React.useEffect(() => {
+    if (multiplayerMode && user) {
+      fetchMultiplayerState().then((data) => {
+        if (data) {
+          setPos([data.x, data.y]);
+        }
+      }).catch(() => {});
+    }
+  }, [multiplayerMode, user, setPos]);
 
   const { data: weatherData, isLoading } = useQuery({
     queryKey: ["weather"],
