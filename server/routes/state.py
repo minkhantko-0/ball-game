@@ -1,42 +1,19 @@
 from flask import Blueprint, request, jsonify
-import json
-from pathlib import Path
 from datetime import datetime
-from auth_routes import get_user_from_token
+from utils.storage import load_json, save_json
+from utils.auth import require_auth
+from utils.constants import STATE_FILE, MAX_HISTORY
 
 state_bp = Blueprint('state', __name__)
 
-STATE_FILE = Path('user_states.json')
-MAX_HISTORY = 10
-
-def load_user_states():
-    if STATE_FILE.exists():
-        with open(STATE_FILE, 'r') as f:
-            return json.load(f)
-    return {}
-
-def save_user_states(states):
-    with open(STATE_FILE, 'w') as f:
-        json.dump(states, f)
-
-def get_user_state(username):
-    states = load_user_states()
+def get_user_state(username: str) -> dict:
+    states = load_json(STATE_FILE)
     return states.get(username, {'history': [], 'index': -1})
 
-def save_user_state(username, state):
-    states = load_user_states()
+def save_user_state(username: str, state: dict):
+    states = load_json(STATE_FILE)
     states[username] = state
-    save_user_states(states)
-
-def require_auth(f):
-    def wrapper(*args, **kwargs):
-        token = request.headers.get('Authorization', '').replace('Bearer ', '')
-        username = get_user_from_token(token)
-        if not username:
-            return jsonify({'error': 'Authentication required'}), 401
-        return f(username, *args, **kwargs)
-    wrapper.__name__ = f.__name__
-    return wrapper
+    save_json(STATE_FILE, states)
 
 @state_bp.route('/state', methods=['GET'])
 @require_auth

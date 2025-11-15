@@ -1,10 +1,24 @@
-/venv
-/.venv
-
-/sandbox
-.env
-service_account.json
+# Python
 __pycache__/
-.env.dist
-/nehesVenv
-test.json
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Data files
+*.json
+!pyproject.toml
+
+# Environment
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

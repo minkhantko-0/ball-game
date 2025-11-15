@@ -1,12 +1,7 @@
-from flask import Blueprint
-from flask import jsonify
+from flask import Blueprint, jsonify
 
 bpv1 = Blueprint('v1', __name__)
 
-# health
 @bpv1.route('/health', methods=['GET'])
 def health():
-    return jsonify(
-        message='Health check',
-        data={}
-    ).model_dump(), 200
+    return jsonify(message='Health check', data={}), 200

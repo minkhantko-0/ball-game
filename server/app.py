@@ -1,14 +1,13 @@
 from flask import Flask
+from flask_cors import CORS
 from config import Config
 from routes import bpv1
-from main_routes import main
-from state_routes import state_bp
-from auth_routes import auth_bp
-from multiplayer_routes import socketio
-from flask_cors import CORS
+from routes.main import main
+from routes.state import state_bp
+from routes.auth import auth_bp
+from routes.multiplayer import socketio
 
 def create_app(config_class=Config):
-    # Initialize Flask app
     app = Flask(__name__)
     app.config.from_object(config_class)
 
@@ -38,4 +37,3 @@ if __name__ == '__main__':
         port=Config.FLASK_PORT,
         allow_unsafe_werkzeug=True
     )
- 
