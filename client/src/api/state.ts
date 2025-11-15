@@ -1,8 +1,8 @@
 import apiClient from './axios';
 
 interface StateData {
-  x: number;
-  y: number;
+  xPercent: number;
+  yPercent: number;
   color: string;
 }
 

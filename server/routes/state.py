@@ -30,8 +30,8 @@ def post_state(username):
     state = get_user_state(username)
     
     new_entry = {
-        'x': data['x'],
-        'y': data['y'],
+        'xPercent': data['xPercent'],
+        'yPercent': data['yPercent'],
         'color': data['color'],
         'timestamp': datetime.utcnow().isoformat()
     }

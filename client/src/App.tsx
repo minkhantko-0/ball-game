@@ -11,13 +11,14 @@ import { fetchWeather } from "./api/weather";
 import { saveState } from "./api/state";
 import { fetchMultiplayerState } from "./api/multiplayer";
 import { getColorFromTemp } from "./utils/color";
-import { INITIAL_POS, PIECE_SIZE } from "./constants";
+import { INITIAL_POS_PERCENT, PIECE_SIZE } from "./constants";
+import { percentToPixels, pixelsToPercent } from "./utils/position";
 
 export default function App() {
   const { user, signIn, signOut: authSignOut } = useAuth();
   const {
-    pos,
-    setPos,
+    posPercent,
+    setPosPercent,
     history,
     historyIndex,
     stateMutation,
@@ -25,6 +26,8 @@ export default function App() {
     redoMutation,
     resetState,
   } = useGameState(user);
+
+  const pos = percentToPixels(posPercent[0], posPercent[1]);
   const [multiplayerMode, setMultiplayerMode] = React.useState(() => {
     return localStorage.getItem('multiplayer_mode') === 'true';
   });
@@ -34,14 +37,22 @@ export default function App() {
   }, [multiplayerMode]);
 
   React.useEffect(() => {
+    const handleResize = () => {
+      setPosPercent(prev => [...prev]);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [setPosPercent]);
+
+  React.useEffect(() => {
     if (multiplayerMode && user) {
       fetchMultiplayerState().then((data) => {
         if (data) {
-          setPos([data.x, data.y]);
+          setPosPercent([data.xPercent, data.yPercent]);
         }
       }).catch(() => {});
     }
-  }, [multiplayerMode, user, setPos]);
+  }, [multiplayerMode, user, setPosPercent]);
 
   const { data: weatherData, isLoading } = useQuery({
     queryKey: ["weather"],
@@ -53,25 +64,25 @@ export default function App() {
     : "purple";
 
   const handleMultiplayerUpdate = React.useCallback(
-    (state: { x: number; y: number; color: string }) => {
-      setPos([state.x, state.y]);
+    (state: { xPercent: number; yPercent: number; color: string }) => {
+      setPosPercent([state.xPercent, state.yPercent]);
     },
-    [setPos]
+    [setPosPercent]
   );
 
   const { emitMove } = useMultiplayer(multiplayerMode, handleMultiplayerUpdate);
 
-  const addToHistory = (newPos: [number, number]) => {
+  const addToHistory = (newPosPercent: [number, number]) => {
     if (multiplayerMode) {
-      emitMove({ x: newPos[0], y: newPos[1], color });
+      emitMove({ xPercent: newPosPercent[0], yPercent: newPosPercent[1], color });
     } else if (user) {
-      stateMutation.mutate({ x: newPos[0], y: newPos[1], color });
+      stateMutation.mutate({ xPercent: newPosPercent[0], yPercent: newPosPercent[1], color });
     }
   };
 
   const handleSignOut = async () => {
     if (multiplayerMode) {
-      await saveState({ x: pos[0], y: pos[1], color });
+      await saveState({ xPercent: posPercent[0], yPercent: posPercent[1], color });
     }
     authSignOut();
     resetState();
@@ -84,29 +95,25 @@ export default function App() {
   }
 
   const moveDelta = (dx: number, dy: number) => {
-    const maxX = window.innerWidth - PIECE_SIZE;
-    const maxY = window.innerHeight - PIECE_SIZE;
-    const newX = Math.max(0, Math.min(pos[0] + dx, maxX));
-    const newY = Math.max(0, Math.min(pos[1] + dy, maxY));
-    const newPos: [number, number] = [newX, newY];
-    setPos(newPos);
-    addToHistory(newPos);
+    const [currentX, currentY] = pos;
+    const newPixels: [number, number] = [currentX + dx, currentY + dy];
+    const newPercent = pixelsToPercent(newPixels[0], newPixels[1]);
+    setPosPercent(newPercent);
+    addToHistory(newPercent);
   };
 
   const reset = () => {
-    setPos(INITIAL_POS);
-    addToHistory(INITIAL_POS);
+    setPosPercent(INITIAL_POS_PERCENT);
+    addToHistory(INITIAL_POS_PERCENT);
   };
 
   const randomize = () => {
-    const maxX = window.innerWidth - PIECE_SIZE;
-    const maxY = window.innerHeight - PIECE_SIZE;
-    const newPos: [number, number] = [
-      Math.random() * maxX,
-      Math.random() * maxY,
+    const newPercent: [number, number] = [
+      Math.random() * 100,
+      Math.random() * 100,
     ];
-    setPos(newPos);
-    addToHistory(newPos);
+    setPosPercent(newPercent);
+    addToHistory(newPercent);
   };
 
   const undo = () => historyIndex > 0 && undoMutation.mutate();
@@ -114,7 +121,7 @@ export default function App() {
 
   const handleMultiplayerToggle = (checked: boolean) => {
     if (!checked && multiplayerMode) {
-      stateMutation.mutate({ x: pos[0], y: pos[1], color });
+      stateMutation.mutate({ xPercent: posPercent[0], yPercent: posPercent[1], color });
     }
     setMultiplayerMode(checked);
   };

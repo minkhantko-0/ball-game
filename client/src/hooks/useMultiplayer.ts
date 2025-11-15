@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import { io, Socket } from "socket.io-client";
 
 interface MultiplayerState {
-  x: number;
-  y: number;
+  xPercent: number;
+  yPercent: number;
   color: string;
 }
 

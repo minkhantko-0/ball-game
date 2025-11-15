@@ -6,3 +6,9 @@ export const fetchMultiplayerState = async () => {
   const { data } = await axios.get(`${API_URL}/multiplayer/state`);
   return data;
 };
+
+export interface MultiplayerState {
+  xPercent: number;
+  yPercent: number;
+  color: string;
+}
