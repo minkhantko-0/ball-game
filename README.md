@@ -26,7 +26,7 @@ What to do:
    - More than 30 degrees: Red
 
    You can use this URL to retrieve the weather data for Tel-Aviv:  
-    https://weatherstack.glitch.me/current?access_key=5f58d7a0eecd822f4bd469586df5585c&query=tel%20aviv
+    https://weatherstack.glitch.me/current?access_key=b2f3fb32deede6727901a7436ba7371f&query=tel%20aviv
 
 5. Make the piece "hollow" when the mouse hovers over it (hollow means only the border should be drawn with the color of the piece)
 

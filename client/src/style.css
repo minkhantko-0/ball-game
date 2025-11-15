@@ -1,10 +1,30 @@
 body {
   background: white;
+  margin: 0;
+  overflow: hidden;
 }
 
 .App {
   font-family: sans-serif;
   text-align: center;
+}
+
+.user-info {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.user-info button {
+  padding: 5px 10px;
+}
+.user-info label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 #controls-wrapper {
@@ -17,6 +37,14 @@ body {
   width: 30px;
   height: 30px;
 }
+.btn-action {
+  width: 90px;
+  height: 30px;
+}
+.btn-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 #btn-left {
   margin-right: 32px;
 }
@@ -26,9 +54,140 @@ body {
   height: 100px;
   border-radius: 50px;
   background: purple;
+  transition: left 0.3s ease, top 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+  border: 3px solid transparent;
+}
+.circle:not(.loading):hover {
+  background: transparent !important;
+  border-color: currentColor;
+}
+.circle.loading {
+  animation: flash 0.5s infinite;
+}
+@keyframes flash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.signin-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.signin-form {
+  background: white;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+.signin-form h2 {
+  margin-top: 0;
+}
+.signin-form input {
+  width: 200px;
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+.signin-form button {
+  width: 100%;
+  padding: 8px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.signin-form button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
 }
 #piece {
   position: absolute;
   top: 100px;
   left: 50%;
+  color: inherit;
+}
+
+.signin-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.signin-form {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  min-width: 300px;
+}
+
+.signin-form h2 {
+  margin-bottom: 1rem;
+  color: #333;
+}
+
+.signin-form input {
+  width: 100%;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.signin-form button {
+  width: 100%;
+  padding: 0.75rem;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.signin-form button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.user-info {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: white;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  z-index: 100;
+}
+
+.user-info button {
+  padding: 0.25rem 0.5rem;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
 }
